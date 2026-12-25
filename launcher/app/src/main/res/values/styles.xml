@@ -67,7 +67,7 @@
 
 
     <!-- Dot-matrix top bar: one outlined bar (seg_bar) holding these segments. Icons (17dp) and the accent dot
-         after the label are set in code (MainActivity.styleSegment). -->
+         after the label are set in code (MainActivity.setSegmentIcon). -->
     <style name="Segment">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">match_parent</item>

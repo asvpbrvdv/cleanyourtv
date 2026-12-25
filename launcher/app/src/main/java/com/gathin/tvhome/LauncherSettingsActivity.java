@@ -22,6 +22,7 @@ import java.util.List;
 
 /** Remote-friendly settings owned by the launcher; system settings stay one row away. */
 public final class LauncherSettingsActivity extends Activity {
+    private static final String STATE_CHANGED = "changed";
     private SharedPreferences choices;
     private final TextView[] columnChoices = new TextView[4];
     private final TextView[] rowChoices = new TextView[4];
@@ -36,11 +37,14 @@ public final class LauncherSettingsActivity extends Activity {
     private int rowsBelowDock;
     private boolean animations;
     private boolean advancedEffects;
+    private boolean changed;
     private DotMatrix.Palette palette;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // A result set before recreate() is lost with the old instance; Home needs it to rebuild.
+        if (state != null && state.getBoolean(STATE_CHANGED)) markChanged();
         palette = DotMatrix.palette(Config.load(this).mode);
         DotMatrix.applyMode(this, palette.mode);
         setContentView(R.layout.activity_launcher_settings);
@@ -64,7 +68,7 @@ public final class LauncherSettingsActivity extends Activity {
                 if (columns == value) return;
                 columns = value;
                 choices.edit().putInt("columns", value).apply();
-                setResult(RESULT_OK);
+                markChanged();
                 refresh();
             });
         }
@@ -76,7 +80,7 @@ public final class LauncherSettingsActivity extends Activity {
                 if (rowsBelowDock == value) return;
                 rowsBelowDock = value;
                 choices.edit().putInt(Config.ROWS_BELOW_DOCK_KEY, value).apply();
-                setResult(RESULT_OK);
+                markChanged();
                 refresh();
             });
         }
@@ -94,7 +98,7 @@ public final class LauncherSettingsActivity extends Activity {
             if (!animations) advancedEffects = false;
             choices.edit().putBoolean("animations", animations)
                     .putBoolean("advanced_effects", advancedEffects).apply();
-            setResult(RESULT_OK);
+            markChanged();
             refresh();
         });
         advancedChoice = findViewById(R.id.advancedChoice);
@@ -120,8 +124,9 @@ public final class LauncherSettingsActivity extends Activity {
             rowsBelowDock = current.rowsBelowDock;
             animations = current.animations;
             advancedEffects = current.animations && current.advancedEffects;
-            setResult(RESULT_OK);
-            refresh();
+            markChanged();
+            if (current.mode != palette.mode) recreate();   // this screen takes the theme's mode at once too
+            else refresh();
         });
         findViewById(R.id.defaultHomeChoice).setOnClickListener(v -> {
             Toast.makeText(this, R.string.home_settings_help, Toast.LENGTH_LONG).show();
@@ -136,6 +141,18 @@ public final class LauncherSettingsActivity extends Activity {
         }
         refresh();
         columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
+    }
+
+    /** Tells Home to rebuild when this screen closes. */
+    private void markChanged() {
+        changed = true;
+        setResult(RESULT_OK);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putBoolean(STATE_CHANGED, changed);
     }
 
     private void reverseRow(TextView[] views) {
@@ -167,13 +184,13 @@ public final class LauncherSettingsActivity extends Activity {
                         choices.edit().putString(Config.WALLPAPER_CHOICE_KEY,
                                 images.get(which).getName()).apply();
                     }
-                    setResult(RESULT_OK);
+                    markChanged();
                     Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
                     refresh();
                 })
                 .setNeutralButton(R.string.wallpaper_theme_default, (dialog, which) -> {
                     choices.edit().remove(Config.WALLPAPER_CHOICE_KEY).apply();
-                    setResult(RESULT_OK);
+                    markChanged();
                     refresh();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
@@ -191,7 +208,7 @@ public final class LauncherSettingsActivity extends Activity {
     private void setAdvanced(boolean enabled) {
         advancedEffects = enabled;
         choices.edit().putBoolean("advanced_effects", enabled).apply();
-        setResult(RESULT_OK);
+        markChanged();
         refresh();
     }
 

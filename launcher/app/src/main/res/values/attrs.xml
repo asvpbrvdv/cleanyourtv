@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dot-matrix colours, set per mode by Theme.TvHome.Dark, .Light and .Color (styles.xml). -->
+    <!-- Dot-matrix colours, set per mode by DotMatrix.Dark, .Light and .Color (styles.xml). -->
     <attr name="dmBackground" format="color" />
     <attr name="dmInk" format="color" />
     <attr name="dmInk85" format="color" />

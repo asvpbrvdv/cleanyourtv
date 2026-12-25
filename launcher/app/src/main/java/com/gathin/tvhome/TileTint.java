@@ -37,9 +37,9 @@ final class TileTint {
         for (ImageView v : views) v.setColorFilter(f);
     }
 
-    /** Fades the tile's artwork between grey and colour; returns the animator so a new focus change can cancel it. */
-    static ValueAnimator animate(DotMatrix.Palette p, boolean toColour, long ms, ImageView... views) {
-        ValueAnimator a = ValueAnimator.ofFloat(toColour ? 0f : 1f, toColour ? 1f : 0f);
+    /** Fades the tile's artwork from one amount of colour to another; returns the animator so a new focus change can cancel it. */
+    static ValueAnimator animate(DotMatrix.Palette p, float from, float to, long ms, ImageView... views) {
+        ValueAnimator a = ValueAnimator.ofFloat(from, to);
         a.setDuration(ms);
         a.addUpdateListener(an -> set(p, (float) an.getAnimatedValue(), views));
         a.start();

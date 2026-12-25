@@ -19,7 +19,7 @@ import java.util.Locale;
 /**
  * Shared pieces of the dot-matrix design (docs/designs/dot-matrix): the three modes, their colours, the NYC
  * Subway line colours colour mode uses as identifiers, the dot-grid background and the round bullets.
- * The XML resources read the colours through theme attributes (Theme.TvHome.Dark, .Light, .Color); code that
+ * The XML resources read the colours through theme attributes (DotMatrix.Dark, .Light, .Color in styles.xml); code that
  * draws by itself asks {@link #palette(int)}.
  */
 final class DotMatrix {

@@ -425,6 +425,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         h.name.setAlpha(focused ? 1f : 0f);
         h.pips.setAlpha(focused ? 1f : 0f);
         if (h.tint != null) h.tint.cancel();
+        h.tint = null;
         TileTint.set(palette, focused ? 1f : 0f, h.banner, h.icon);
         if (palette.colour()) {
             int line = lineAt(position);
@@ -573,8 +574,9 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         if (from == to || from < 0 || to < 0 || from >= movableCount() || to >= movableCount()) return;
         items.add(to, items.remove(from));
         notifyItemMoved(from, to);
-        // The dock row hides names by position: rebind the tiles whose side of the dock edge changed.
-        if (from < dockSize || to < dockSize) {
+        // The dock row hides names by position: rebind the tiles whose side of the dock edge changed. Colour mode
+        // letters and colours the grid tiles by position too, so there every shifted tile needs it.
+        if (from < dockSize || to < dockSize || palette.colour()) {
             int lo = Math.min(from, to), hi = Math.max(from, to);
             notifyItemRangeChanged(lo, hi - lo + 1);
         }
@@ -732,11 +734,13 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 banner.animate().cancel();
                 name.animate().cancel();
                 pips.animate().cancel();
+                // Turn back from the colour on screen: a tile passed quickly would otherwise flash to full colour.
+                float from = tint != null ? (float) tint.getAnimatedValue() : focused ? 0f : 1f;
                 if (tint != null) tint.cancel();
                 tint = null;
                 float s = focused && animations ? ZOOM : 1f;
                 if (!animations) TileTint.set(palette, focused ? 1f : 0f, banner, icon);
-                else tint = TileTint.animate(palette, focused, reducedMotion ? 100 : 220, banner, icon);
+                else tint = TileTint.animate(palette, from, focused ? 1f : 0f, reducedMotion ? 100 : 220, banner, icon);
                 if (!animations) {
                     pips.setAlpha(focused ? 1f : 0f);
                     view.setScaleX(1f);

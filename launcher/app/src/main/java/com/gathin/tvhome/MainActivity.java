@@ -349,7 +349,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         shamsi = cfg.shamsiDate;
         if (shamsi) {
             shamsiDate.setVisibility(View.VISIBLE);
-            TextView date = findViewById(R.id.date);
         }
         vpnApp = cfg.vpnApp;
         moduleCards = cfg.moduleCards;
@@ -972,7 +971,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         drop();
         reordering = false;
         adapter.setReordering(false);
-        glass.setAccent(festive ? festival.accentColor() : 0);
+        glass.setAccent(festive ? festival.accentColor() : palette.colour() ? adapter.lineAt(lastFocused) : 0);
         btnReorder.setActivated(false);
         List<String> keys = adapter.movableKeys();
         List<String> before = orderAtStart;
@@ -1850,9 +1849,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (tint) {
                 int size = Math.round(17 * density);
                 ColorStateList text = getColorStateList(R.color.seg_text);
-                icon.setTintList(line == 0 ? text : new ColorStateList(
-                        new int[][]{{android.R.attr.state_focused}, {}},
-                        new int[]{line, text.getDefaultColor()}));
+                icon.setTintList(line == 0 ? text : DotMatrix.focusColours(line, text.getDefaultColor()));
                 icon.setBounds(0, 0, size, size);
             } else {
                 icon.setBounds(0, 0, icon.getIntrinsicWidth(), icon.getIntrinsicHeight());

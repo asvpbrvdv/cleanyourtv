@@ -176,7 +176,7 @@ PowerShell 安装脚本使用 `-StockLauncher <包名>` 指定原始桌面，或
 
 内置配置位于 [`config.xml`](launcher/app/src/main/res/values/config.xml)，可设置快捷栏顺序、隐藏应用、直播电视包名、列数、快捷栏下方的行数、网络按钮关联的 VPN 应用，以及 `reduced_motion` 等选项。
 
-还可通过 `show_stats` 尝试显示 CPU、可用内存和可用存储空间，默认关闭，开启后仅在首页显示期间刷新。设备禁止读取 CPU 数据时会省略 CPU 一项。`greeting_name` 可设置问候语中的名字。
+还可通过 `show_stats` 尝试显示 CPU、可用内存和可用存储空间，默认关闭，开启后仅在首页显示期间刷新。设备禁止读取 CPU 数据时会省略 CPU 一项。
 
 主题通过 `config.json` 覆盖内置配置，还可提供背景色和壁纸。使用示例：
 
