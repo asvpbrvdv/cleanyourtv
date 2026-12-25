@@ -533,7 +533,8 @@ def make_handler(tv, lan, command=""):
 
 
 def start_command(host, psk, args):
-    """The line that starts this remote again, shown on the page to copy."""
+    """The line that starts this remote again, shown on the page to copy. With --lan anyone on the network
+    can open the page, so the key is left out of it."""
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     home = os.path.expanduser("~")
     if repo.startswith(home + os.sep):
@@ -541,7 +542,8 @@ def start_command(host, psk, args):
     else:
         repo = shlex.quote(repo)
     flags = (" --lan" if args.lan else "") + (f" --port {args.port}" if args.port != 8765 else "")
-    return (f"cd {repo} && TV_HOST={shlex.quote(host)} TV_PSK={shlex.quote(psk)} "
+    key = "<key>" if args.lan else psk
+    return (f"cd {repo} && TV_HOST={shlex.quote(host)} TV_PSK={shlex.quote(key)} "
             f"python3 tools/sony-remote.py{flags}")
 
 
